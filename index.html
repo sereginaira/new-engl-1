@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>A0 English Quest | Be & Basic Grammar Game</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none; /* slightly cleaner for buttons, but text still selectable */
+        }
+
+        body {
+            background: linear-gradient(145deg, #f9f3e6 0%, #ffe6c9 100%);
+            font-family: 'Segoe UI', 'Poppins', 'Nunito', 'Comic Neue', system-ui, -apple-system, BlinkMacSystemFont, 'Roboto', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* game card */
+        .game-container {
+            max-width: 750px;
+            width: 100%;
+            background: #fffef7;
+            border-radius: 72px 72px 64px 64px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.2), 0 4px 12px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            transition: all 0.2s ease;
+            backdrop-filter: blur(0px);
+        }
+
+        /* header */
+        .game-header {
+            background: #4b6a8e;
+            background-image: radial-gradient(circle at 10% 30%, #5c7ea3, #2c4a6e);
+            padding: 20px 28px;
+            color: white;
+            text-align: center;
+        }
+
+        .game-header h1 {
+            margin: 0;
+            font-size: 1.9rem;
+            letter-spacing: -0.5px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .game-header h1 span {
+            background: #ffcd7e;
+            font-size: 1.3rem;
+            padding: 5px 12px;
+            border-radius: 100px;
+            color: #2c3e4e;
+        }
+
+        .badge-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-top: 12px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 80px;
+            padding: 8px 18px;
+            font-weight: bold;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .score-box, .question-counter {
+            background: #1e2f3f;
+            padding: 5px 16px;
+            border-radius: 40px;
+            font-size: 1.2rem;
+            display: inline-flex;
+            align-items: baseline;
+            gap: 8px;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.2), 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .score-box span:first-child, .question-counter span:first-child {
+            font-weight: 400;
+            font-size: 0.9rem;
+        }
+
+        .score-box span:last-child, .question-counter span:last-child {
+            font-size: 1.6rem;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        /* main quiz area */
+        .quiz-card {
+            padding: 30px 28px 38px;
+        }
+
+        .question-text {
+            font-size: 1.85rem;
+            font-weight: 700;
+            background: #f5efe3;
+            padding: 20px 18px;
+            border-radius: 60px;
+            text-align: center;
+            margin-bottom: 32px;
+            color: #2c3e4f;
+            box-shadow: inset 0 1px 4px #ddd3c2, 0 6px 12px rgba(0,0,0,0.03);
+            border: 1px solid #fff0dd;
+            word-break: break-word;
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .option-btn {
+            background: #fdf8f0;
+            border: 2px solid #e2cfb0;
+            border-radius: 100px;
+            padding: 14px 20px;
+            font-size: 1.25rem;
+            font-weight: 600;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+            color: #2c3e4f;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            letter-spacing: 0.3px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: #ffefdb;
+            transform: scale(1.01);
+            border-color: #dbb46a;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+        }
+
+        .option-correct-highlight {
+            background: #b5e3b5 !important;
+            border-color: #2e7d32 !important;
+            color: #1c481f;
+        }
+
+        .option-wrong-highlight {
+            background: #f9cfcf !important;
+            border-color: #c7362b !important;
+            color: #911f1f;
+            text-decoration: line-through;
+        }
+
+        .feedback-area {
+            background: #e9e2d4;
+            border-radius: 48px;
+            padding: 14px 20px;
+            margin: 12px 0 20px;
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #2c3e50;
+            min-height: 85px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .next-btn {
+            background: #ffa559;
+            border: none;
+            font-size: 1.5rem;
+            font-weight: bold;
+            padding: 14px 24px;
+            border-radius: 60px;
+            width: 100%;
+            color: white;
+            font-family: inherit;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 6px 0 #b4622a;
+            transform: translateY(-2px);
+        }
+
+        .next-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #b4622a;
+        }
+
+        .next-btn:disabled {
+            background: #cbb288;
+            box-shadow: 0 4px 0 #9b6b3e;
+            transform: none;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .restart-btn {
+            background: #5f7f9e;
+            border: none;
+            font-size: 1.2rem;
+            font-weight: bold;
+            padding: 12px 20px;
+            border-radius: 60px;
+            width: 100%;
+            color: white;
+            font-family: inherit;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 16px;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+        }
+
+        .restart-btn:hover {
+            background: #3e5d7c;
+        }
+
+        footer {
+            font-size: 0.75rem;
+            text-align: center;
+            padding: 14px;
+            background: #f3ede4;
+            color: #7c6b54;
+        }
+
+        @media (max-width: 550px) {
+            .quiz-card {
+                padding: 20px 18px;
+            }
+            .question-text {
+                font-size: 1.45rem;
+                padding: 16px 12px;
+            }
+            .option-btn {
+                font-size: 1rem;
+                padding: 12px 16px;
+            }
+            .game-header h1 {
+                font-size: 1.5rem;
+            }
+        }
+
+        .emoji-big {
+            font-size: 1.6rem;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body>
+<div class="game-container" id="gameRoot">
+    <div class="game-header">
+        <h1>
+            🌟 A0 English Quest 
+            <span>Grammar Fun</span>
+        </h1>
+        <div class="badge-area">
+            <div class="score-box">
+                <span>🎯 SCORE</span>
+                <span id="scoreValue">0</span>
+            </div>
+            <div class="question-counter">
+                <span>📋 QUESTION</span>
+                <span id="currentQnumber">1</span>
+                <span>/</span>
+                <span id="totalQuestions">12</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="quiz-card">
+        <div class="question-text" id="questionText">
+            Loading ...
+        </div>
+        <div class="options-grid" id="optionsContainer">
+            <!-- dynamic buttons -->
+        </div>
+        <div class="feedback-area" id="feedbackMsg">
+            ✨ Choose the correct answer! ✨
+        </div>
+        <button class="next-btn" id="nextBtn" disabled>➡️ NEXT QUESTION</button>
+        <button class="restart-btn" id="restartBtn">🔄 PLAY AGAIN</button>
+    </div>
+    <footer>
+        🧸 A0 level | Verb 'be', pronouns, possessives & plurals
+    </footer>
+</div>
+
+<script>
+    // ---------- QUESTIONS FOR A0 LEVEL based on grammar images ----------
+    // Each question: text, options array, correctIndex (0-based)
+    const QUESTIONS = [
+        {   // Q1 - verb be
+            text: "Choose the correct sentence:",
+            options: ["I a student", "I’m a student", "I be a student"],
+            correct: 1,
+            explanation: "✅ 'I’m a student' = I + am (contraction). Very common for A0!"
+        },
+        {   // Q2 - What's your name
+            text: "Which one is correct?",
+            options: ["What your name?", "What are your name?", "What’s your name?"],
+            correct: 2,
+            explanation: "✅ 'What’s your name?' = What is your name? Perfect for introductions."
+        },
+        {   // Q3 - Are they American?
+            text: "Complete the question: ______ they American?",
+            options: ["Are", "Is", "Am"],
+            correct: 0,
+            explanation: "✅ 'Are they American?' - plural subject 'they' needs 'are'."
+        },
+        {   // Q4 - She isn't a student
+            text: "Choose the correct negative form:",
+            options: ["She not a student", "She isn’t a student", "She aren’t a student"],
+            correct: 1,
+            explanation: "✅ 'She isn’t a student' = she is not. Great job!"
+        },
+        {   // Q5 - We are Spanish
+            text: "Which sentence is correct?",
+            options: ["We is Spanish", "We are Spanish", "We be Spanish"],
+            correct: 1,
+            explanation: "✅ 'We are Spanish' - subject we + are."
+        },
+        {   // Q6 - They aren't teachers
+            text: "Find the correct negative:",
+            options: ["They not are teachers", "They not teachers", "They aren’t teachers"],
+            correct: 2,
+            explanation: "✅ 'They aren’t teachers' = they are not teachers. Perfect!"
+        },
+        {   // Q7 - Are your parents Polish? (from original worksheet)
+            text: "Complete the question: ______ your parents Polish?",
+            options: ["Are", "Is", "Do be"],
+            correct: 0,
+            explanation: "✅ 'Are your parents Polish?' - parents = plural → are."
+        },
+        {   // Q8 - Am I in Room ? (verb be with I)
+            text: "Choose the correct question:",
+            options: ["Am I in Room 8?", "I am in Room 8?", "Are I in Room 8?"],
+            correct: 0,
+            explanation: "✅ 'Am I in Room 8?' - with 'I', we use 'am' for questions."
+        },
+        {   // Q9 - He's from Germany
+            text: "Complete correctly: He ______ from Germany.",
+            options: ["be", "is", "are"],
+            correct: 1,
+            explanation: "✅ 'He is from Germany' = He’s from Germany. Singular subject 'he' → is."
+        },
+        {   // Q10 - Possessive adjective (His name's Graham)
+            text: "He’s from London. ______ name’s Graham.",
+            options: ["His", "Her", "My"],
+            correct: 0,
+            explanation: "✅ 'His name’s Graham' – possessive adjective for he/him → his."
+        },
+        {   // Q11 - Possessive my (I'm Irish. My family...)
+            text: "I’m Irish. ______ family is from Dublin.",
+            options: ["Your", "My", "Our"],
+            correct: 1,
+            explanation: "✅ 'My family' – talking about yourself → my."
+        },
+        {   // Q12 - Plurals (one watch -> two watches)
+            text: "One watch  →  two ______",
+            options: ["watchs", "watches", "watch"],
+            correct: 1,
+            explanation: "✅ 'watches' – words ending with -ch add -es."
+        }
+    ];
+
+    // Game state variables
+    let currentQuestionIndex = 0;      // 0-based
+    let playerScore = 0;
+    let quizAnswered = false;           // true if user already answered current question
+    let totalQ = QUESTIONS.length;
+
+    // DOM elements
+    const questionTextEl = document.getElementById("questionText");
+    const optionsContainer = document.getElementById("optionsContainer");
+    const feedbackMsgDiv = document.getElementById("feedbackMsg");
+    const nextBtn = document.getElementById("nextBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const scoreSpan = document.getElementById("scoreValue");
+    const currentQnumberSpan = document.getElementById("currentQnumber");
+    const totalQuestionsSpan = document.getElementById("totalQuestions");
+
+    // Helper: update header numbers and score display
+    function updateUIStats() {
+        scoreSpan.innerText = playerScore;
+        currentQnumberSpan.innerText = currentQuestionIndex + 1;
+        totalQuestionsSpan.innerText = totalQ;
+    }
+
+    // Completely reset game
+    function resetGame() {
+        currentQuestionIndex = 0;
+        playerScore = 0;
+        quizAnswered = false;
+        updateUIStats();
+        // Clear any highlights and enable fresh render
+        renderCurrentQuestion();
+        // enable next button? No, disabled until answer given
+        nextBtn.disabled = true;
+        // reset feedback message to default
+        feedbackMsgDiv.innerHTML = "✨ Choose the correct answer! ✨";
+    }
+
+    // Render current question (options, question text, reset answer state)
+    function renderCurrentQuestion() {
+        // remove any existing option listeners by rebuilding container
+        const questionData = QUESTIONS[currentQuestionIndex];
+        if (!questionData) return;
+
+        questionTextEl.innerHTML = questionData.text;
+        // generate fresh buttons
+        optionsContainer.innerHTML = "";
+        questionData.options.forEach((opt, idx) => {
+            const btn = document.createElement("button");
+            btn.className = "option-btn";
+            btn.innerText = opt;
+            btn.setAttribute("data-opt-index", idx);
+            btn.addEventListener("click", () => handleAnswer(idx));
+            optionsContainer.appendChild(btn);
+        });
+
+        // reset answered flag & feedback area style
+        quizAnswered = false;
+        // remove any special styling && enable all buttons
+        const allOptBtns = document.querySelectorAll(".option-btn");
+        allOptBtns.forEach(btn => {
+            btn.disabled = false;
+            btn.classList.remove("option-correct-highlight", "option-wrong-highlight");
+        });
+        nextBtn.disabled = true;
+        // keep neutral feedback but not overwriting if game just started after reset
+        if (feedbackMsgDiv.innerHTML.includes("Choose") || feedbackMsgDiv.innerHTML.includes("Correct") || feedbackMsgDiv.innerHTML.includes("Wrong")) {
+            feedbackMsgDiv.innerHTML = "✨ Tap on an answer! ✨";
+        }
+    }
+
+    // highlight correct answer on the UI (for learning) and mark user's selection
+    function applyHighlighting(userChosenIdx, isUserCorrect) {
+        const allBtns = document.querySelectorAll(".option-btn");
+        const currentQ = QUESTIONS[currentQuestionIndex];
+        const correctIdx = currentQ.correct;
+
+        // first remove any existing special classes
+        allBtns.forEach(btn => btn.classList.remove("option-correct-highlight", "option-wrong-highlight"));
+
+        // always highlight the correct answer in green (learning effect)
+        if (allBtns[correctIdx]) {
+            allBtns[correctIdx].classList.add("option-correct-highlight");
+        }
+
+        // if user's answer was wrong, highlight their choice in red
+        if (!isUserCorrect && userChosenIdx !== undefined && allBtns[userChosenIdx]) {
+            allBtns[userChosenIdx].classList.add("option-wrong-highlight");
+        } else if (isUserCorrect && userChosenIdx !== undefined && allBtns[userChosenIdx]) {
+            // if correct, also add a subtle pulse but already green from above; but we can give extra success style
+            allBtns[userChosenIdx].classList.add("option-correct-highlight");
+        }
+    }
+
+    // handle answer click (only if not already answered)
+    function handleAnswer(selectedIdx) {
+        if (quizAnswered) {
+            feedbackMsgDiv.innerHTML = "⏳ You already answered! Press NEXT ➡️";
+            return;
+        }
+
+        const currentQ = QUESTIONS[currentQuestionIndex];
+        const isCorrect = (selectedIdx === currentQ.correct);
+        
+        // lock question
+        quizAnswered = true;
+        
+        // update score if correct
+        if (isCorrect) {
+            playerScore++;
+            updateUIStats();
+            feedbackMsgDiv.innerHTML = `🎉 CORRECT! 🎉<br> ${currentQ.explanation}`;
+        } else {
+            const correctAnswerText = currentQ.options[currentQ.correct];
+            feedbackMsgDiv.innerHTML = `❌ OOPS! ❌<br> The correct answer is: “${correctAnswerText}”.<br> ${currentQ.explanation}`;
+        }
+        
+        // disable all option buttons to prevent further clicks
+        const allBtns = document.querySelectorAll(".option-btn");
+        allBtns.forEach(btn => {
+            btn.disabled = true;
+        });
+        
+        // highlight correct / wrong on UI
+        applyHighlighting(selectedIdx, isCorrect);
+        
+        // enable next button
+        nextBtn.disabled = false;
+    }
+
+    // Go to next question or finish the quiz
+    function goToNext() {
+        // if game hasn't been answered yet for current question, block next
+        if (!quizAnswered) {
+            feedbackMsgDiv.innerHTML = "🔔 Please choose an answer first! 🔔";
+            return;
+        }
+        
+        // check if this was the last question
+        if (currentQuestionIndex + 1 >= totalQ) {
+            // END OF GAME
+            finishGame();
+        } else {
+            // move to next question
+            currentQuestionIndex++;
+            quizAnswered = false;
+            renderCurrentQuestion();
+            updateUIStats();
+            // reset next disabled
+            nextBtn.disabled = true;
+            feedbackMsgDiv.innerHTML = "🌟 New question! Pick the right option. 🌟";
+        }
+    }
+
+    // finish game: show final score message and disable next, show restart info
+    function finishGame() {
+        // disable next button permanently
+        nextBtn.disabled = true;
+        // disable all option buttons (already maybe)
+        const allBtns = document.querySelectorAll(".option-btn");
+        allBtns.forEach(btn => btn.disabled = true);
+        
+        const maxScore = totalQ;
+        let congratsMsg = "";
+        if (playerScore === maxScore) {
+            congratsMsg = "🏆 PERFECT! You're a grammar STAR! 🏆";
+        } else if (playerScore >= maxScore - 3) {
+            congratsMsg = "🎈 Great job! You know A0 very well! 🎈";
+        } else {
+            congratsMsg = "📚 Good try! Play again and become an expert! 📚";
+        }
+        
+        feedbackMsgDiv.innerHTML = `✨ QUIZ COMPLETE! ✨<br> Your final score: ${playerScore} / ${maxScore}<br> ${congratsMsg}<br> Click "PLAY AGAIN" to restart.`;
+        
+        // additional message in question area (optional)
+        questionTextEl.innerHTML = `🎓 ${congratsMsg.split('.')[0]} 🎓`;
+        // disable interaction with options - they're already disabled
+    }
+
+    // restart function (full reset)
+    function restartGame() {
+        currentQuestionIndex = 0;
+        playerScore = 0;
+        quizAnswered = false;
+        updateUIStats();
+        // reset rendering
+        renderCurrentQuestion();  // reload first question, clean highlight
+        nextBtn.disabled = true;   // no answer yet
+        feedbackMsgDiv.innerHTML = "🔄 Game restarted! Let's practice! 🔄";
+        // make sure all buttons are interactive again (renderCurrentQuestion already creates new buttons)
+    }
+
+    // Event listeners
+    nextBtn.addEventListener("click", goToNext);
+    restartBtn.addEventListener("click", () => {
+        restartGame();
+    });
+
+    // initial set total questions text
+    totalQuestionsSpan.innerText = totalQ;
+    // initial render
+    renderCurrentQuestion();
+    updateUIStats();
+    nextBtn.disabled = true;   // must answer first
+</script>
+</body>
+</html>
